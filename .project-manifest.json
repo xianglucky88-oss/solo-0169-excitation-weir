@@ -1,0 +1,425 @@
+{
+  "name": "Excitation Weir",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "parameter",
+      "responsibility": "验证背景及核参数",
+      "paths": [
+        "src/parameter.js"
+      ]
+    },
+    {
+      "id": "model",
+      "responsibility": "建立多通道指数尾迹模型",
+      "paths": [
+        "src/model.js"
+      ]
+    },
+    {
+      "id": "time",
+      "responsibility": "校验有界时间戳",
+      "paths": [
+        "src/time.js"
+      ]
+    },
+    {
+      "id": "channel",
+      "responsibility": "校验通道编号",
+      "paths": [
+        "src/channel.js"
+      ]
+    },
+    {
+      "id": "observation",
+      "responsibility": "规范事件观测",
+      "paths": [
+        "src/observation.js"
+      ]
+    },
+    {
+      "id": "state",
+      "responsibility": "管理与模型参数绑定的初始和续接状态",
+      "paths": [
+        "src/state.js"
+      ]
+    },
+    {
+      "id": "window",
+      "responsibility": "计算合法的时间间隔",
+      "paths": [
+        "src/window.js"
+      ]
+    },
+    {
+      "id": "decay",
+      "responsibility": "按各对的衰减系数推进尾迹",
+      "paths": [
+        "src/decay.js"
+      ]
+    },
+    {
+      "id": "intensity",
+      "responsibility": "求事件条件强度",
+      "paths": [
+        "src/intensity.js"
+      ]
+    },
+    {
+      "id": "jump",
+      "responsibility": "应用新事件的激励跳变",
+      "paths": [
+        "src/jump.js"
+      ]
+    },
+    {
+      "id": "area",
+      "responsibility": "求指数尾迹面积",
+      "paths": [
+        "src/area.js"
+      ]
+    },
+    {
+      "id": "compensator",
+      "responsibility": "按通道计算精确暴露",
+      "paths": [
+        "src/compensator.js"
+      ]
+    },
+    {
+      "id": "step",
+      "responsibility": "从前迹消费一次观测",
+      "paths": [
+        "src/step.js"
+      ]
+    },
+    {
+      "id": "history",
+      "responsibility": "按时间重放历史事件",
+      "paths": [
+        "src/history.js"
+      ]
+    },
+    {
+      "id": "ledger",
+      "responsibility": "逐通道累加似然量",
+      "paths": [
+        "src/ledger.js"
+      ]
+    },
+    {
+      "id": "likelihood",
+      "responsibility": "计算窗口内对数似然和残差",
+      "paths": [
+        "src/likelihood.js"
+      ]
+    },
+    {
+      "id": "kernel-mass",
+      "responsibility": "构造平均繁殖矩阵",
+      "paths": [
+        "src/kernel-mass.js"
+      ]
+    },
+    {
+      "id": "stability",
+      "responsibility": "计算保守次临界证据",
+      "paths": [
+        "src/stability.js"
+      ]
+    },
+    {
+      "id": "attribution",
+      "responsibility": "将事件强度分配给背景与历史来源",
+      "paths": [
+        "src/attribution.js"
+      ]
+    },
+    {
+      "id": "random",
+      "responsibility": "提供可复现随机源",
+      "paths": [
+        "src/random.js"
+      ]
+    },
+    {
+      "id": "total",
+      "responsibility": "汇总各通道总质量",
+      "paths": [
+        "src/total.js"
+      ]
+    },
+    {
+      "id": "categorical",
+      "responsibility": "依据强度抽取通道",
+      "paths": [
+        "src/categorical.js"
+      ]
+    },
+    {
+      "id": "proposal",
+      "responsibility": "从动态上包络提议候选事件",
+      "paths": [
+        "src/proposal.js"
+      ]
+    },
+    {
+      "id": "simulate",
+      "responsibility": "控制采样时限和预算",
+      "paths": [
+        "src/simulate.js"
+      ]
+    },
+    {
+      "id": "survival",
+      "responsibility": "计算未来静默概率",
+      "paths": [
+        "src/survival.js"
+      ]
+    },
+    {
+      "id": "quantile",
+      "responsibility": "反演等待时间分位数",
+      "paths": [
+        "src/quantile.js"
+      ]
+    },
+    {
+      "id": "calibration",
+      "responsibility": "计算时间重标定的经验分布",
+      "paths": [
+        "src/calibration.js"
+      ]
+    },
+    {
+      "id": "mark",
+      "responsibility": "输出逐事件来源解释",
+      "paths": [
+        "src/mark.js"
+      ]
+    },
+    {
+      "id": "benchmark",
+      "responsibility": "比较模型的留出窗口表现",
+      "paths": [
+        "src/benchmark.js"
+      ]
+    },
+    {
+      "id": "index",
+      "responsibility": "暴露对外入口",
+      "paths": [
+        "src/index.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "history",
+      "name": "历史暖启动",
+      "entry": "node examples/workflows.js history",
+      "api": "history",
+      "module_ids": [
+        "history",
+        "step",
+        "decay",
+        "jump",
+        "state"
+      ],
+      "steps": [
+        "通过 history 执行历史暖启动",
+        "核对结果：重放有序历史得到区间端状态"
+      ],
+      "success": "重放有序历史得到区间端状态",
+      "failure": "同刻事件拒绝",
+      "verification": "运行示例核对重放有序历史得到区间端状态；同刻事件拒绝。"
+    },
+    {
+      "id": "likelihood",
+      "name": "标记事件似然",
+      "entry": "node examples/workflows.js likelihood",
+      "api": "likelihood",
+      "module_ids": [
+        "likelihood",
+        "step",
+        "ledger",
+        "compensator",
+        "decay"
+      ],
+      "steps": [
+        "通过 likelihood 执行标记事件似然",
+        "核对结果：合计各通道对数强度和暴露积分"
+      ],
+      "success": "合计各通道对数强度和暴露积分",
+      "failure": "无序事件或超出窗尾拒绝",
+      "verification": "运行示例核对合计各通道对数强度和暴露积分；无序事件或超出窗尾拒绝。"
+    },
+    {
+      "id": "attribution",
+      "name": "成因归属",
+      "entry": "node examples/workflows.js attribution",
+      "api": "explain",
+      "module_ids": [
+        "mark",
+        "step",
+        "attribution",
+        "intensity"
+      ],
+      "steps": [
+        "通过 explain 执行成因归属",
+        "核对结果：给每事件背景与源通道责任质量"
+      ],
+      "success": "给每事件背景与源通道责任质量",
+      "failure": "同刻或无序事件拒绝",
+      "verification": "运行示例核对给每事件背景与源通道责任质量；同刻或无序事件拒绝。"
+    },
+    {
+      "id": "simulation",
+      "name": "有界稀疏采样",
+      "entry": "node examples/workflows.js simulation",
+      "api": "simulate",
+      "module_ids": [
+        "simulate",
+        "proposal",
+        "intensity",
+        "jump",
+        "random"
+      ],
+      "steps": [
+        "通过 simulate 执行有界稀疏采样",
+        "核对结果：确定性随机源生成有序事件"
+      ],
+      "success": "确定性随机源生成有序事件",
+      "failure": "预算耗尽返回过程状态",
+      "verification": "运行示例核对确定性随机源生成有序事件；预算耗尽返回过程状态。"
+    },
+    {
+      "id": "survival",
+      "name": "未来静默概率",
+      "entry": "node examples/workflows.js survival",
+      "api": "quietProbability",
+      "module_ids": [
+        "survival",
+        "compensator",
+        "area",
+        "total"
+      ],
+      "steps": [
+        "通过 quietProbability 执行未来静默概率",
+        "核对结果：返回直到截止仍无任一事件的条件概率"
+      ],
+      "success": "返回直到截止仍无任一事件的条件概率",
+      "failure": "过去的截止时间拒绝",
+      "verification": "运行示例核对返回直到截止仍无任一事件的条件概率；过去的截止时间拒绝。"
+    },
+    {
+      "id": "quantile",
+      "name": "等待时间分位数",
+      "entry": "node examples/workflows.js quantile",
+      "api": "arrivalQuantile",
+      "module_ids": [
+        "quantile",
+        "survival",
+        "compensator",
+        "window"
+      ],
+      "steps": [
+        "通过 arrivalQuantile 执行等待时间分位数",
+        "核对结果：在截止前返回可达分位数"
+      ],
+      "success": "在截止前返回可达分位数",
+      "failure": "截止不够时返回 null",
+      "verification": "运行示例核对在截止前返回可达分位数；截止不够时返回 null。"
+    },
+    {
+      "id": "calibration",
+      "name": "时间重标定",
+      "entry": "node examples/workflows.js calibration",
+      "api": "rescaledCDF",
+      "module_ids": [
+        "calibration",
+        "likelihood",
+        "ledger",
+        "compensator"
+      ],
+      "steps": [
+        "通过 rescaledCDF 执行时间重标定",
+        "核对结果：给样本时间一致性的 KS 距离"
+      ],
+      "success": "给样本时间一致性的 KS 距离",
+      "failure": "无事件报告空样本",
+      "verification": "运行示例核对给样本时间一致性的 KS 距离；无事件报告空样本。"
+    },
+    {
+      "id": "holdout",
+      "name": "候选模型窗外对比",
+      "entry": "node examples/workflows.js holdout",
+      "api": "compareModels",
+      "module_ids": [
+        "benchmark",
+        "history",
+        "likelihood",
+        "calibration"
+      ],
+      "steps": [
+        "通过 compareModels 执行候选模型窗外对比",
+        "核对结果：只对后段评分且包含前史尾迹"
+      ],
+      "success": "只对后段评分且包含前史尾迹",
+      "failure": "窗外切点拒绝",
+      "verification": "运行示例核对只对后段评分且包含前史尾迹；窗外切点拒绝。"
+    },
+    {
+      "id": "stability",
+      "name": "激励稳定性检验",
+      "entry": "node examples/workflows.js stability",
+      "api": "stability",
+      "module_ids": [
+        "stability",
+        "kernel-mass",
+        "model",
+        "state"
+      ],
+      "steps": [
+        "通过 stability 执行激励稳定性检验",
+        "核对结果：按繁殖矩阵列和给出保守证据"
+      ],
+      "success": "按繁殖矩阵列和给出保守证据",
+      "failure": "异模型状态无效",
+      "verification": "运行示例核对按繁殖矩阵列和给出保守证据；异模型状态无效。"
+    },
+    {
+      "id": "exposure",
+      "name": "条件暴露积分",
+      "entry": "node examples/workflows.js exposure",
+      "api": "compensator",
+      "module_ids": [
+        "compensator",
+        "area",
+        "window",
+        "state"
+      ],
+      "steps": [
+        "通过 compensator 执行条件暴露积分",
+        "核对结果：输出逐通道的条件积分"
+      ],
+      "success": "输出逐通道的条件积分",
+      "failure": "负时段拒绝",
+      "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "每对通道独立指数尾迹",
+      "衰减积分",
+      "标记事件似然",
+      "事件前贡献归属",
+      "Ogata thinning",
+      "随机预算停止",
+      "竞争风险分位反演",
+      "时间重标定",
+      "留出暖启动",
+      "繁殖矩阵稳定性界"
+    ]
+  }
+}

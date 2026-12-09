@@ -1,0 +1,15 @@
+{
+  "name": "excitation-weir",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": "./src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node --input-type=module -e \"await import('./src/index.js')\"",
+    "example": "node examples/workflows.js"
+  }
+}

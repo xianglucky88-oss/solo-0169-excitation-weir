@@ -1,0 +1,52 @@
+{
+  "language": "JavaScript",
+  "platform": "Node.js 20+",
+  "project_shape": "library",
+  "source_extensions": [
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "npm run build",
+  "workflow_checks": [
+    {
+      "workflow_id": "history",
+      "command": "node examples/workflows.js history"
+    },
+    {
+      "workflow_id": "likelihood",
+      "command": "node examples/workflows.js likelihood"
+    },
+    {
+      "workflow_id": "attribution",
+      "command": "node examples/workflows.js attribution"
+    },
+    {
+      "workflow_id": "simulation",
+      "command": "node examples/workflows.js simulation"
+    },
+    {
+      "workflow_id": "survival",
+      "command": "node examples/workflows.js survival"
+    },
+    {
+      "workflow_id": "quantile",
+      "command": "node examples/workflows.js quantile"
+    },
+    {
+      "workflow_id": "calibration",
+      "command": "node examples/workflows.js calibration"
+    },
+    {
+      "workflow_id": "holdout",
+      "command": "node examples/workflows.js holdout"
+    },
+    {
+      "workflow_id": "stability",
+      "command": "node examples/workflows.js stability"
+    },
+    {
+      "workflow_id": "exposure",
+      "command": "node examples/workflows.js exposure"
+    }
+  ]
+}
