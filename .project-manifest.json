@@ -206,6 +206,62 @@
       ]
     },
     {
+      "id": "geometry",
+      "responsibility": "在非负单纯形帽上做逐源列投影以落实次临界约束",
+      "paths": [
+        "src/geometry.js"
+      ]
+    },
+    {
+      "id": "stats-math",
+      "responsibility": "维护与幅度解耦的可合并统计量并计算似然、梯度与投影梯度最优解",
+      "paths": [
+        "src/stats-math.js"
+      ]
+    },
+    {
+      "id": "edge-profile",
+      "responsibility": "对每条边做剖面似然并二分求容差内近优幅度范围",
+      "paths": [
+        "src/edge-profile.js"
+      ]
+    },
+    {
+      "id": "collector",
+      "responsibility": "站点逐条采集并产出不含逐条记录的模型无关段交接包",
+      "paths": [
+        "src/collector.js"
+      ]
+    },
+    {
+      "id": "trial-hub",
+      "responsibility": "汇聚乱序段包、维护确认覆盖链并判定窗口证据齐备性",
+      "paths": [
+        "src/trial-hub.js"
+      ]
+    },
+    {
+      "id": "fitting",
+      "responsibility": "多试验联合拟合、近优报告、候选幅度复核与模型版本注册",
+      "paths": [
+        "src/fitting.js"
+      ]
+    },
+    {
+      "id": "scoring",
+      "responsibility": "接管站凭交接状态继续采集并按交付版本评分对照",
+      "paths": [
+        "src/scoring.js"
+      ]
+    },
+    {
+      "id": "centralized",
+      "responsibility": "用完整记录或合并统计的集中式参考评分路径",
+      "paths": [
+        "src/centralized.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +462,30 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "multistationFit",
+      "name": "多站共同激励拟合",
+      "entry": "node examples/workflows.js multistationFit",
+      "api": "fitSharedAmplitudes",
+      "module_ids": [
+        "fitting",
+        "collector",
+        "trial-hub",
+        "stats-math",
+        "edge-profile",
+        "geometry",
+        "scoring",
+        "centralized"
+      ],
+      "steps": [
+        "各站点从空历史接力采集并交接模型无关尾迹与聚合统计",
+        "在次临界列和上限下求共同幅度最大窗口总对数似然与近优范围",
+        "区分证据未齐与合报不成立并复核候选幅度，对照接续与集中评分"
+      ],
+      "success": "给出次临界约束下最优模型、容差内边幅度范围与一致复核结论",
+      "failure": "重叠段拒绝，硬约束违规即拒，证据未齐给 pending",
+      "verification": "运行 node tests/multistation.test.js 核对等价性、乱序、约束、复核、版本切换与确定性。"
     }
   ],
   "complexity": {
@@ -419,7 +499,15 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "模型无关尾迹接力",
+      "可合并充分统计量",
+      "次临界单纯形帽投影",
+      "凹对数似然投影梯度优化",
+      "剖面似然近优幅度范围",
+      "乱序段确认覆盖链",
+      "候选幅度容差复核",
+      "模型版本化接续评分"
     ]
   }
 }

@@ -15,3 +15,12 @@ node examples/workflows.js history
 ```
 
 `src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+
+## 多站共同激励拟合
+
+在已知背景率与衰减率下，从多试验、多站点接力采集的确认记录拟合共同的激励幅度 `alpha`，满足每个源通道一次到达平均直接后代数的次临界列和上限。站点只交接模型无关的尾迹与聚合统计（不交接逐条原始记录），前段回执可晚于后段；系统据确认覆盖链区分“证据未齐”与“合报不成立”，给出最大窗口总对数似然模型、容差内各边幅度范围、候选幅度复核结论，并支持按交付版本接续评分。
+
+```sh
+node examples/workflows.js multistationFit
+node tests/multistation.test.js
+```
