@@ -47,6 +47,18 @@
     {
       "workflow_id": "exposure",
       "command": "node examples/workflows.js exposure"
+    },
+    {
+      "workflow_id": "sharedRoots",
+      "command": "node examples/workflows.js sharedRoots"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "node examples/workflows.js handoff"
+    },
+    {
+      "workflow_id": "verification",
+      "command": "node examples/workflows.js verification"
     }
   ]
 }

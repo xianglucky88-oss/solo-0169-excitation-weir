@@ -77,6 +77,67 @@ const runs = {
     assert.deepEqual(h.compensator(m, posterior, 0.5), [0, 0]);
     return area;
   },
+  sharedRoots() {
+    // 两组互不重叠事件之间，共享同一背景根的配对数的条件期望。
+    const groupA = [events[0], events[2]];
+    const groupB = [events[1], events[3]];
+    const graph = h.parentGraph(m, start, events);
+    const result = h.sharedRootExpectation(graph, groupA, groupB);
+    assert(result.value >= 0 && result.pairs.length === groupA.length * groupB.length);
+    assert(result.pairs.every(pair => pair.probability >= 0 && pair.probability <= 1));
+    // 与逐对合并概率查询一致。
+    const full = h.summarizeSegment(m, graph, { exposed: events, groups: [groupA, groupB], endTime: 2 });
+    assert(Math.abs(h.pairProbability(full.reduced, groupA[0], groupB[0]) - result.pairs[0].probability) < 1e-12);
+    return { expectation: result.value, pairs: result.pairs };
+  },
+  handoff() {
+    // 切片交接：两个相邻片段的摘要合并后，与集中分析给出相同的同根期望，
+    // 且交接规模只依赖保留事件数，不随片段内事件数增长。
+    const groupA = [events[0], events[2]];
+    const groupB = [events[1], events[3]];
+    const cut = 1;
+    const leftEvents = events.filter(e => e.at < cut);
+    const rightEvents = events.filter(e => e.at >= cut);
+    const leftState = h.history(m, start, leftEvents, cut);
+    const left = h.summarizeSegment(m, h.parentGraph(m, start, leftEvents), {
+      exposed: leftEvents,
+      groups: [groupA.filter(e => e.at < cut), groupB.filter(e => e.at < cut)],
+      endTime: cut,
+    });
+    const right = h.summarizeSegment(m, h.parentGraph(m, leftState, rightEvents), {
+      exposed: rightEvents,
+      groups: [groupA.filter(e => e.at >= cut), groupB.filter(e => e.at >= cut)],
+      endTime: 2,
+    });
+    const merged = h.mergeSummaries(m, left, right);
+    const central = h.sharedRootExpectation(h.parentGraph(m, start, events), groupA, groupB);
+    assert(Math.abs(merged.localSum - central.value) < 1e-12);
+    return { merged: merged.localSum, central: central.value, retainedNodes: merged.reduced.nodes.length };
+  },
+  verification() {
+    // 自适应核验：在预算内最小化结束时的预期平方误差。
+    const groupA = [events[0], events[2]];
+    const groupB = [events[1], events[3]];
+    const graph = h.parentGraph(m, start, events);
+    const summary = h.summarizeSegment(m, graph, { exposed: events, groups: [groupA, groupB], endTime: 2 });
+    const membership = new Map([
+      ...groupA.map(e => [`${e.at}#${e.type}`, 'A']),
+      ...groupB.map(e => [`${e.at}#${e.type}`, 'B']),
+    ]);
+    const candidates = [
+      { earlier: events[0], later: events[1], cost: 1 },
+      { earlier: events[2], later: events[3], cost: 1 },
+    ];
+    let session = h.verifier(summary.reduced, membership, candidates, 2);
+    const initial = session.estimate.estimate;
+    assert(['verify', 'stop'].includes(session.advice.action));
+    if (session.advice.action === 'verify') {
+      session = session.report(session.advice.candidateIndex, true);
+    }
+    assert(session.estimate.variance >= 0);
+    assert.equal(h.verifier(summary.reduced, membership, candidates, 0).advice.action, 'stop');
+    return { initial, advice: session.advice, remainingBudget: session.remainingBudget };
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');
