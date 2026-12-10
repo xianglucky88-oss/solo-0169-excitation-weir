@@ -47,6 +47,14 @@
     {
       "workflow_id": "exposure",
       "command": "node examples/workflows.js exposure"
+    },
+    {
+      "workflow_id": "merge",
+      "command": "node examples/workflows.js merge"
+    },
+    {
+      "workflow_id": "review",
+      "command": "node examples/workflows.js review"
     }
   ]
 }

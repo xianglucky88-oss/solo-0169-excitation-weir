@@ -206,6 +206,41 @@
       ]
     },
     {
+      "id": "groups",
+      "responsibility": "校验同组通道分组并按组汇总",
+      "paths": [
+        "src/groups.js"
+      ]
+    },
+    {
+      "id": "merge",
+      "responsibility": "构造最少通道的多指数归并等价模型与分量尾迹运行时",
+      "paths": [
+        "src/merge.js"
+      ]
+    },
+    {
+      "id": "stations",
+      "responsibility": "各站空历史重放互不重叠记录并迁移到同一交接时刻",
+      "paths": [
+        "src/stations.js"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "responsibility": "依据到达回执与窗口读数归因历史/新响应/两者/待确认",
+      "paths": [
+        "src/reconcile.js"
+      ]
+    },
+    {
+      "id": "review",
+      "responsibility": "原系统与接管端双跑生成回执读数并复核",
+      "paths": [
+        "src/review.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +441,47 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "merge",
+      "name": "跨站通道归并",
+      "entry": "node examples/workflows.js merge",
+      "api": "planChannelMerge",
+      "module_ids": [
+        "merge",
+        "groups",
+        "stations",
+        "review",
+        "state",
+        "decay"
+      ],
+      "steps": [
+        "在同组约束下构造通道数最少的多指数归并等价模型",
+        "各站从空历史处理互不重叠记录并在同一交接时刻迁移",
+        "核对各组强度、静默概率与原模型分组观察一致且站点分工无关"
+      ],
+      "success": "归并模型通道数最少且与原模型分组规律等价，换站点分工结果一致",
+      "failure": "跨组/漏组/重复分组或跨站记录重叠拒绝",
+      "verification": "运行 node examples/workflows.js merge 与 npm test 核对等价性、分区无关性与归并束查询。"
+    },
+    {
+      "id": "review",
+      "name": "上线复核归因",
+      "entry": "node examples/workflows.js review",
+      "api": "reconcileReview",
+      "module_ids": [
+        "reconcile",
+        "review",
+        "merge",
+        "stations"
+      ],
+      "steps": [
+        "原系统与接管端并跑产生到达回执与窗口读数",
+        "按回执区分交接前历史、新到达响应、两者或待确认"
+      ],
+      "success": "四类裁决正确：consistent/history/response/both/pending",
+      "failure": "回执不足以区分时保留 pending",
+      "verification": "运行 node examples/workflows.js review 核对四种归因场景与粗跳变物理故障。"
     }
   ],
   "complexity": {
@@ -419,7 +495,10 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "同组通道最少归并与多指数分量库",
+      "跨站尾迹线性相加迁移",
+      "回执驱动的偏差来源归因"
     ]
   }
 }

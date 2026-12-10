@@ -12,6 +12,8 @@
 npm run build
 npm run example
 node examples/workflows.js history
+node examples/workflows.js merge
+npm test
 ```
 
-`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例（含跨站通道归并 `merge` 与上线复核 `review`），`test/merge.test.js` 覆盖等价性、站点分工无关性与复核归因。`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
