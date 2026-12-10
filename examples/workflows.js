@@ -77,7 +77,60 @@ const runs = {
     assert.deepEqual(h.compensator(m, posterior, 0.5), [0, 0]);
     return area;
   },
+  windowed() {
+    // Same seed/start as the one-shot simulation; arbitrary cuts must not change
+    // the event stream, only the window that delivers each event.
+    const seed = 91;
+    const whole = h.simulate(m, start, 10, h.seeded(seed));
+    const cuts = [0, 2.5, 5.5, 8, 10];
+    const split = h.simulateWindows(m, h.initial(m, 0), cuts, h.seeded(seed));
+    assert.deepEqual(split.events, whole.events);
+    assert.equal(split.status, whole.status);
+    assert.equal(split.windows.length, cuts.length - 1);
+    // Seed-number path and JSON checkpoint chain (process-switch record format).
+    const bySeed = h.simulateWindows(m, h.initial(m, 0), cuts, seed);
+    assert.deepEqual(bySeed.events, whole.events);
+    const recordChain = h.continueWindows(
+      m, JSON.parse(JSON.stringify(h.createWindowRecord(m, h.initial(m, 0), cuts, seed))));
+    assert.deepEqual(recordChain.events, whole.events);
+    // Every window tail exposes the conditional intensity at the cut.
+    for (const window of split.windows) {
+      const rates = h.intensity(m, window.state);
+      assert(rates.every(Number.isFinite));
+      const expected = h.intensity(m, h.history(m, h.initial(m, 0),
+        whole.events.filter(event => event.at < window.end), window.end));
+      assert.deepEqual(rates.map(x => Number(x.toFixed(12))), expected.map(x => Number(x.toFixed(12))));
+    }
+    // Boundary ownership: an event exactly on a cut is delivered by the window
+    // starting at that cut (the previous window's tail excludes it).
+    const boundaryEvent = whole.events[5];
+    const boundaryCuts = [0, boundaryEvent.at, 10];
+    const boundary = h.simulateWindows(m, h.initial(m, 0), boundaryCuts, seed);
+    assert.deepEqual(boundary.events, whole.events);
+    assert(boundary.windows[0].events.every(event => event.at < boundaryEvent.at));
+    assert(boundary.windows[1].events.some(event =>
+      event.at === boundaryEvent.at && event.type === boundaryEvent.type));
+    return {
+      status: split.status,
+      wholeCount: whole.events.length,
+      windowCounts: split.windows.map(window => window.events.length),
+      boundaryAt: boundaryEvent.at,
+      match: true,
+    };
+  },
 };
-const id = process.argv[2];
+const ALIASES = {
+  windows: 'windowed',
+  chunked: 'windowed',
+  checkpoint: 'windowed',
+  'window-split': 'windowed',
+  'window-sim': 'windowed',
+  'window-simulation': 'windowed',
+  'windowed-simulation': 'windowed',
+  'simulate-windows': 'windowed',
+  'window-continuation': 'windowed',
+  resume: 'windowed',
+};
+const id = ALIASES[process.argv[2]] ?? process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');
 console.log(JSON.stringify(id ? runs[id]() : Object.fromEntries(Object.entries(runs).map(([k, f]) => [k, f()]))));

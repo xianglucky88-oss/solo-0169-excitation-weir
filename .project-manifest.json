@@ -211,6 +211,29 @@
       "paths": [
         "src/index.js"
       ]
+    },
+    {
+      "id": "windowed",
+      "responsibility": "分窗事件链、半开交付归属、窗尾状态与 JSON 检查点续跑",
+      "paths": [
+        "src/windowed.js"
+      ]
+    },
+    {
+      "id": "window-store",
+      "responsibility": "窗检查点记录的文件读写与跨进程交接",
+      "paths": [
+        "src/window-store.js"
+      ]
+    },
+    {
+      "id": "windows-entry",
+      "responsibility": "分窗 API 的备用入口",
+      "paths": [
+        "src/windows.js",
+        "src/chunked.js",
+        "src/checkpoint.js"
+      ]
     }
   ],
   "workflows": [
@@ -406,6 +429,31 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "windowed",
+      "name": "分窗续跑与检查点",
+      "entry": "node examples/workflows.js windowed",
+      "api": "simulateWindows/runWindow/createWindowRecord",
+      "module_ids": [
+        "windowed",
+        "random",
+        "proposal",
+        "simulate",
+        "state",
+        "window",
+        "intensity",
+        "categorical"
+      ],
+      "steps": [
+        "用相同起始状态与种子运行整段 simulate 作为基准",
+        "按任意切点分窗续跑并拼接事件",
+        "核对事件时刻与通道逐值一致、窗尾强度可查询",
+        "JSON 检查点跨进程续跑"
+      ],
+      "success": "分窗拼接事件与整段模拟一致，窗首/窗尾归属符合半开规则，记录可换进程继续",
+      "failure": "分窗事件与整段不一致、边界归属错误或记录无法续跑",
+      "verification": "运行 node examples/workflows.js windowed 与 node --test"
     }
   ],
   "complexity": {

@@ -50,6 +50,10 @@
 
 `compensator` 的示例命令是 `node examples/workflows.js exposure`。输出逐通道的条件积分。负时段拒绝。
 
+### 分窗续跑与检查点
+
+`windowed` 的示例命令是 `node examples/workflows.js windowed`，跨进程文件演示见 `node examples/windowed-cli.js chain`（`init`/`run` 子命令按窗读写记录）。`simulateWindows(model, state, cuts, seedOrRandom, options)` 把同一条 thinning 事件链按半开区间 `[cuts[j], cuts[j+1])` 交付：落在窗首 `cuts[j]` 的事件归当前窗，落在窗尾 `cuts[j+1]` 的事件归下一窗。拼接事件的时刻与通道与 `simulate(model, state, cuts.at(-1), seeded(seed), options)` 逐值一致；每个窗结果的 `state` 是窗尾切点状态，可直接 `intensity` 查询。`createWindowRecord` 生成 JSON 可序列化的首窗记录（含模型参数、边界状态、PRNG 内部状态和跨提案的 `thin` 游标），`runWindow(model, record)` 在新进程中只执行一个窗并返回下一窗记录；`continueWindows` 串完剩余窗。切窗只改变交付分组与检查点位置，不改变条件到达反演、thinning 接受和通道抽取的任何一次随机数消耗顺序。
+
 ## 源码职责
 
 - `src/parameter.js` 验证背景及核参数。
@@ -71,11 +75,14 @@
 - `src/kernel-mass.js` 构造平均繁殖矩阵。
 - `src/stability.js` 计算保守次临界证据。
 - `src/attribution.js` 将事件强度分配给背景与历史来源。
-- `src/random.js` 提供可复现随机源。
+- `src/random.js` 提供可复现随机源；`seeded` 调用带 `snapshot`/状态恢复，流序列与原实现逐值相同。
 - `src/total.js` 汇总各通道总质量。
 - `src/categorical.js` 依据强度抽取通道。
 - `src/proposal.js` 从动态上包络提议候选事件。
 - `src/simulate.js` 控制采样时限和预算。
+- `src/windowed.js` 分窗事件链、半开交付归属、窗尾状态与 JSON 检查点续跑。
+- `src/window-store.js` 窗记录的文件读写（跨进程交接）。
+- `src/windows.js`、`src/chunked.js`、`src/checkpoint.js` 为同一分窗 API 的备用入口。
 - `src/survival.js` 计算未来静默概率。
 - `src/quantile.js` 反演等待时间分位数。
 - `src/calibration.js` 计算时间重标定的经验分布。
