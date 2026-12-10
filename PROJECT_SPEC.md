@@ -4,7 +4,7 @@
 
 ## 输入、计算和边界
 
-- 模型的 `alpha[target][source]` 给对应激励跳高，`beta[target][source]` 给衰减率。背景与跳高非负，衰减率严格为正。状态保留每对通道的尾迹，时间绝对值至多 1e12。
+- 模型的 `alpha[target][source]` 给对应激励跳高，`beta[target][source]` 给衰减率。背景与跳高非负，衰减率严格为正。状态保留每对通道的尾迹，时间绝对值至多 1e12。状态同时以数值和 JSON 安全的对数尾迹记录同一激励，长时间静默后数值下溢为零的历史激励仍可恢复；跨窗口续接只需上一窗交出的状态。
 - 打分窗口为 `[state.time, end)`。事件严格按时间递增，禁止并列。`observe` 先计算等待区间的暴露和事件前强度，再跳变。`likelihood` 汇总逐通道对数强度并扣除完整暴露，包含窗尾静默。
 - `simulate` 使用状态下的衰减包络做 thinning，区分到达时限、吸收、事件配额和提案配额。`arrivalQuantile` 反演累计危险率，截止前达不到时返回 `null`。稳定性检查用繁殖矩阵列和给充分条件。
 
@@ -59,7 +59,7 @@
 - `src/observation.js` 规范事件观测。
 - `src/state.js` 管理与模型参数绑定的初始和续接状态。
 - `src/window.js` 计算合法的时间间隔。
-- `src/decay.js` 按各对的衰减系数推进尾迹。
+- `src/decay.js` 按各对的衰减系数推进数值与对数尾迹。
 - `src/intensity.js` 求事件条件强度。
 - `src/jump.js` 应用新事件的激励跳变。
 - `src/area.js` 求指数尾迹面积。
@@ -67,10 +67,10 @@
 - `src/step.js` 从前迹消费一次观测。
 - `src/history.js` 按时间重放历史事件。
 - `src/ledger.js` 逐通道累加似然量。
-- `src/likelihood.js` 计算窗口内对数似然和残差。
+- `src/likelihood.js` 计算窗口内对数似然和残差，数值强度下溢时用对数强度保留下限有限的得分。
 - `src/kernel-mass.js` 构造平均繁殖矩阵。
 - `src/stability.js` 计算保守次临界证据。
-- `src/attribution.js` 将事件强度分配给背景与历史来源。
+- `src/attribution.js` 将事件强度分配给背景与历史来源，数值强度下溢时在对数域给出份额。
 - `src/random.js` 提供可复现随机源。
 - `src/total.js` 汇总各通道总质量。
 - `src/categorical.js` 依据强度抽取通道。
