@@ -1,10 +1,38 @@
-/node_modules/
-/dist/
-/coverage/
-/.cache/
-*.log
-*.tmp
+# Dependencies, builds, and generated reports
+node_modules/
+dist/
+build/
+out/
+coverage/
+.nyc_output/
+.cache/
+.parcel-cache/
+*.tsbuildinfo
+*.node
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.dSYM/
+
+# Local environment and credentials
 .env
 .env.*
+.envrc
+.direnv/
 !.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+!.envrc.example
+
+# Logs, scratch files, and OS metadata
+*.log
+*.tmp
 .DS_Store
