@@ -211,6 +211,69 @@
       "paths": [
         "src/index.js"
       ]
+    },
+    {
+      "id": "matrix",
+      "responsibility": "小型稠密矩阵乘法与缩放平方 Taylor 矩阵指数",
+      "paths": [
+        "src/matrix.js"
+      ]
+    },
+    {
+      "id": "cohort",
+      "responsibility": "两来源带标签尾迹的精确期望传播、条件责任重放与结算聚合",
+      "paths": [
+        "src/cohort.js"
+      ]
+    },
+    {
+      "id": "forecast",
+      "responsibility": "单次按来源分窗预测入口",
+      "paths": [
+        "src/forecast.js"
+      ]
+    },
+    {
+      "id": "settlement",
+      "responsibility": "单次以已确认记录为条件的两类期望结算入口",
+      "paths": [
+        "src/settlement.js"
+      ]
+    },
+    {
+      "id": "confirmations",
+      "responsibility": "版本化确认库、修订历史、摘要与迟到旧交付拒绝",
+      "paths": [
+        "src/confirmations.js"
+      ]
+    },
+    {
+      "id": "window-grid",
+      "responsibility": "时间片网格校验、切片记录校验与按通道批次合并",
+      "paths": [
+        "src/window-grid.js"
+      ]
+    },
+    {
+      "id": "station",
+      "responsibility": "采集站本地逐条日志、确认发布与换站交接清单",
+      "paths": [
+        "src/station.js"
+      ]
+    },
+    {
+      "id": "impact",
+      "responsibility": "更正影响分析：受影响实测结算与在用后续预测",
+      "paths": [
+        "src/impact.js"
+      ]
+    },
+    {
+      "id": "rolling",
+      "responsibility": "滚动会话：固定起点两来源分窗预测、确认结算、更正重建与交接续接",
+      "paths": [
+        "src/rolling.js"
+      ]
     }
   ],
   "workflows": [
@@ -406,6 +469,34 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "rolling",
+      "name": "按来源分窗预测与实测结算",
+      "entry": "node examples/workflows.js rolling",
+      "api": "createRollingSession",
+      "module_ids": [
+        "rolling",
+        "cohort",
+        "forecast",
+        "settlement",
+        "confirmations",
+        "window-grid",
+        "station",
+        "impact",
+        "matrix"
+      ],
+      "steps": [
+        "以固定起点建立滚动时间片网格并产出两来源分窗期望",
+        "采集站确认当窗记录后给出条件两类期望结算",
+        "按已确认历史续报后续窗口",
+        "提交更正版本并追溯受影响结算与在用预测",
+        "拒绝迟到旧版本并重建一致结果",
+        "核对时间片分站、通道分站与换站交接和集中计算一致"
+      ],
+      "success": "各窗逐通道给出起点前事件后代与起点后背景及其后代两类期望；结算两类之和等于确认计数；更正可追溯且旧交付不回滚；不同分站与集中同版记录结果一致",
+      "failure": "越窗或同刻记录拒绝；旧版本确认返回 stale-version；异模型交接拒绝",
+      "verification": "运行 node examples/workflows.js rolling 核对全部断言；npm test 运行 RK4/Monte Carlo 与分区等价测试。"
     }
   ],
   "complexity": {
@@ -419,7 +510,12 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "固定起点两来源带标签尾迹线性期望传播",
+      "矩阵指数增广积分含任意代窗内连锁",
+      "确认记录条件根队列责任重放",
+      "版本单调确认与更正影响传播",
+      "分站/换站确定性等价重建"
     ]
   }
 }

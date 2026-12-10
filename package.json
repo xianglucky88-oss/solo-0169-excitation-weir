@@ -10,6 +10,8 @@
   },
   "scripts": {
     "build": "node --input-type=module -e \"await import('./src/index.js')\"",
-    "example": "node examples/workflows.js"
+    "example": "node examples/workflows.js",
+    "example:rolling": "node examples/workflows.js rolling",
+    "test": "node --test"
   }
 }
