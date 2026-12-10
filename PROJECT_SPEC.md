@@ -50,6 +50,17 @@
 
 `compensator` 的示例命令是 `node examples/workflows.js exposure`。输出逐通道的条件积分。负时段拒绝。
 
+### 跨站连锁消退分析
+
+`cascade` 的示例命令是 `node examples/workflows.js cascade`。每条连锁由指定通道的一次触发在 `origin` 开始，此前无历史、此后无背景到达。各站持有自己的原始激励项 `{station, target, source, alpha, beta}`；同一目标/源作用可由多个站点以不同幅度和衰减并行持有，聚合繁殖矩阵取各项 `alpha/beta` 之和，原始参数与持有端保持不变。
+
+- `cascadeReport` 返回种子通道最终结束的**对数概率** `end.logProbability`（对数空间求解灭绝向量不动点 `l_j = Σ_i M[i][j]·expm1(l_i)`；即使 `q ~ exp(-1e16)` 也给出有限对数，绝不返回 `-Infinity`），以及以结束为条件、包含最初触发的各通道累计到达期望 `expected.conditionalCounts = ((I - Mq)⁻¹)[·, seed]`，其中 `Mq[i][j] = M[i][j]·q_i` 为灭绝条件倾斜矩阵。
+- 给定 `cutoff` 前缀时，先按**项级尾迹**重放触发与前缀记录得到各持有项残量 `x_k` 和待生根均值 `R_i = Σ_{k→i} x_k/beta_k`；分站回报经 `assessCompleteness` 区分为 `complete`（所有站确认覆盖到截止时刻，静默属实）与 `pending`（存在 `unreported`/`incomplete-report`/`coverage-before-cutoff` 的站点，静默仍有缺失可能）。仅在 `complete` 时前缀更新为权威结果；`pending` 时同一计算标为 `provisional`。
+- 完整前缀后给出按实测历史更新的 `prefix.logEndProbability = Σ_k (x_k/beta_k)·expm1(l_{target(k)})`，以及以结束为条件的截止后各通道期望到达 `prefix.postCutoffExpected.counts = Σ_i R_i q_i·((I-Mq)⁻¹)[·,i]`；`expectedCumulativeAfterPrefix` 再加上已观测计数（含触发）。
+- 临界或可约结构中某些通道期望发散时，对应分量为 `Infinity` 且 `diverged=true`，不与发散块连通或位于稳定分支的通道仍返回有限值；`expected.unconditionalCounts` 另给未条件化的总后代诊断。
+- `crossStationCascade` 合并分站证据跑同一纯函数，并逐站核对 `stationCascade` 与集中入口喂相同证据的数值差（`sameEvidenceMaxRelDiff` 应为 0）。逐条记录留在采集端，合并只是确定性拼接。
+- 非法参数、未知通道、同刻/无序记录、记录越出前缀窗、`cutoff < origin`、未知回报站点均拒绝。`test/cascade.test.js` 以 `npm test` 运行 15 项核对。
+
 ## 源码职责
 
 - `src/parameter.js` 验证背景及核参数。
@@ -81,4 +92,10 @@
 - `src/calibration.js` 计算时间重标定的经验分布。
 - `src/mark.js` 输出逐事件来源解释。
 - `src/benchmark.js` 比较模型的留出窗口表现。
+- `src/chain-terms.js` 校验各站原始激励项并构造聚合繁殖矩阵与谱半径提示。
+- `src/station-evidence.js` 规范化并确定性合并分站证据，保留持有端原始参数与归属。
+- `src/extinction.js` 对数空间牛顿求解多类型连锁最小灭绝向量。
+- `src/chain-expectations.js` 计算灭绝倾斜后的条件到达期望并逐通道处理发散。
+- `src/chain-prefix.js` 项级尾迹重放、分站完整性判定与前缀更新公式。
+- `src/cascade.js` 编排跨站连锁消退报告及分站-集中同证据一致性核对。
 - `src/index.js` 暴露对外入口。

@@ -12,6 +12,8 @@
 npm run build
 npm run example
 node examples/workflows.js history
+node examples/workflows.js cascade
+npm test
 ```
 
-`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+`cascade` 是跨站连锁消退分析：给定指定通道的一次触发，报告连锁最终结束的对数概率、以结束为条件且包含触发的各通道累计到达期望、分站回报完整性判定，以及完整前缀确认后的更新结束概率与截止后条件到达期望；极小结束概率以对数读出，部分通道期望发散时其余通道仍给出有限结果。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。

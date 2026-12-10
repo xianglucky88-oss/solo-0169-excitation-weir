@@ -206,6 +206,48 @@
       ]
     },
     {
+      "id": "chain-terms",
+      "responsibility": "校验各站持有的原始激励项并构造聚合繁殖矩阵",
+      "paths": [
+        "src/chain-terms.js"
+      ]
+    },
+    {
+      "id": "station-evidence",
+      "responsibility": "合并采集端分站证据并保持持有端原始幅度与衰减",
+      "paths": [
+        "src/station-evidence.js"
+      ]
+    },
+    {
+      "id": "extinction",
+      "responsibility": "对数空间求解多类型连锁最终结束概率",
+      "paths": [
+        "src/extinction.js"
+      ]
+    },
+    {
+      "id": "chain-expectations",
+      "responsibility": "以结束为条件计算各通道累计到达期望并逐通道处理发散",
+      "paths": [
+        "src/chain-expectations.js"
+      ]
+    },
+    {
+      "id": "chain-prefix",
+      "responsibility": "重放前缀项级尾迹、判定分站回报完整性并更新截止后期望",
+      "paths": [
+        "src/chain-prefix.js"
+      ]
+    },
+    {
+      "id": "cascade",
+      "responsibility": "编排跨站连锁消退报告与分站-集中一致性核对",
+      "paths": [
+        "src/cascade.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +448,30 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "cascade",
+      "name": "跨站连锁消退分析",
+      "entry": "node examples/workflows.js cascade",
+      "api": "cascadeReport",
+      "module_ids": [
+        "cascade",
+        "chain-terms",
+        "station-evidence",
+        "extinction",
+        "chain-expectations",
+        "chain-prefix"
+      ],
+      "steps": [
+        "通过 cascade 对指定通道触发的零背景连锁求解最终结束对数概率",
+        "核对结果：以结束为条件的各通道累计到达期望包含最初触发",
+        "区分分站回报完整与仍有站点未报全，并在完整前缀后给出更新的结束对数概率与截止后期望",
+        "核对极端情形：极小结束概率以有限对数读出，部分通道期望发散时其余通道仍给出有限结果",
+        "核对分站结果与集中使用相同证据的分析逐数值一致"
+      ],
+      "success": "输出跨站连锁消退报告且全部断言通过",
+      "failure": "证据非法、同刻/无序记录或分站证据不一致时拒绝或标记",
+      "verification": "运行 node examples/workflows.js cascade；npm test 运行 test/cascade.test.js 的 15 项核对。"
     }
   ],
   "complexity": {
@@ -419,7 +485,12 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "多站点并行指数激励项聚合",
+      "多类型分支过程灭绝向量对数求解",
+      "灭绝条件倾斜繁殖矩阵与条件到达期望",
+      "前缀项级尾迹与分站回报完整性判定",
+      "逐通道发散降级与分站-集中同证据一致性"
     ]
   }
 }

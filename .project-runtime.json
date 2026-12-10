@@ -47,6 +47,10 @@
     {
       "workflow_id": "exposure",
       "command": "node examples/workflows.js exposure"
+    },
+    {
+      "workflow_id": "cascade",
+      "command": "node examples/workflows.js cascade"
     }
   ]
 }
