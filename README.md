@@ -12,6 +12,8 @@
 npm run build
 npm run example
 node examples/workflows.js history
+node examples/workflows.js review
+npm test
 ```
 
-`src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+`review` 为新增的分站稳态计数复核：以通过次临界检查的模型为参照，对同一通道的半开窗口对报告实际观测时长与整批平均有符号偏差，并处理跨站到达去重、回执候选覆盖、确认更新与站点分工一致性。完整输入约束、计算定义与模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)，公共入口为 `src/index.js`，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。

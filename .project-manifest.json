@@ -206,6 +206,48 @@
       ]
     },
     {
+      "id": "intervals",
+      "responsibility": "半开区间规范化、合并、裁剪、交集与实际观测时长",
+      "paths": [
+        "src/intervals.js"
+      ]
+    },
+    {
+      "id": "arrivals",
+      "responsibility": "跨站同一次到达去重与覆盖区间内计数",
+      "paths": [
+        "src/arrivals.js"
+      ]
+    },
+    {
+      "id": "receipts",
+      "responsibility": "采集回执规范化、确认替换与候选实际覆盖枚举",
+      "paths": [
+        "src/receipts.js"
+      ]
+    },
+    {
+      "id": "matrix-exp",
+      "responsibility": "小规模稠密矩阵指数与仿射线性矩方程积分",
+      "paths": [
+        "src/matrix-exp.js"
+      ]
+    },
+    {
+      "id": "count-moments",
+      "responsibility": "多通道指数核自激模型在任意覆盖集合上的计数均值与协方差传播",
+      "paths": [
+        "src/count-moments.js"
+      ]
+    },
+    {
+      "id": "review",
+      "responsibility": "分站稳态计数复核：窗口中心化、实测联动、模型协方差偏差与覆盖方向判定",
+      "paths": [
+        "src/review.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -406,6 +448,30 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "review",
+      "name": "分站稳态计数复核",
+      "entry": "node examples/workflows.js review",
+      "api": "reviewStationCounts",
+      "module_ids": [
+        "review",
+        "count-moments",
+        "receipts",
+        "arrivals",
+        "intervals",
+        "stability",
+        "history"
+      ],
+      "steps": [
+        "以通过次临界检查的模型为参照，对同一通道的半开窗口对计算实际观测时长",
+        "每窗计数按相同实际覆盖下的模型期望中心化，计算实测联动与模型协方差之差的有符号偏差及整批平均",
+        "核对结果：重叠采集的同一次到达只计一次，空档传播进入协方差，候选等时长覆盖可判定方向是否确定",
+        "确认回执替换临时覆盖后按最终有效时段与记录更新，且不同站点分工与集中处理一致"
+      ],
+      "success": "输出各窗实际观测时长、逐对有符号偏差、整批平均偏差与覆盖方向稳健性",
+      "failure": "参照模型未通过次临界检查、窗口非法或通道未知时拒绝",
+      "verification": "运行 node examples/workflows.js review 核对去重、歧义方向翻转、确认更新与分区不变断言；npm test 运行 22 项测试。"
     }
   ],
   "complexity": {
@@ -419,7 +485,10 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "半开覆盖并集与跨站到达去重",
+      "Hawkes 计数一阶/二阶矩精确传播",
+      "回执候选覆盖的偏差方向稳健性"
     ]
   }
 }

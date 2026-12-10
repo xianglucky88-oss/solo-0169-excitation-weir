@@ -50,6 +50,19 @@
 
 `compensator` 的示例命令是 `node examples/workflows.js exposure`。输出逐通道的条件积分。负时段拒绝。
 
+### 分站稳态计数复核
+
+`review` 的示例命令是 `node examples/workflows.js review`，公共入口为 `reviewStationCounts`（别名 `stationCountReview`、`countReview`、`steadyStateCountReview`），低层单覆盖评估为 `evaluateReviewScenario`。它回应留出评分无法判断多通道自激模型是否低估计数联动的问题，对**同一通道**的整批半开窗口对做复核。
+
+- 参照模型必须通过 `stability` 的次临界充分检查（`certifiedSubcritical` 为真），否则拒绝。可用 `start` 与 `history`/`historyEnd` 按既有暖启动约定构造参照状态（默认回放到最早窗口起点），也可直接传入绑定模型的 `state`。
+- 每个窗口报告 `start/end/duration` 与 `observedDuration`：后者是窗口与**实际覆盖**（回执时段并集或显式 `coverage`）半开交集的长度。
+- 每窗计数取去重后的实际记录中落在该覆盖内且通道匹配的条数；期望计数由 `countMoments` 在相同覆盖上传播模型一阶矩得到，中心值为 `count - expectedCount`。
+- 每对窗口的实测联动为两个中心化计数之积；模型协方差为 `countMoments` 传播的该两窗计数二阶协方差；有符号偏差 `bias = observedLinkage - modelCovariance`，实测联动更高时为正。`meanBias` 是整批窗口对偏差的算术平均。
+- 矩传播把 `n²` 个尾迹与两个计数累加器的均值、二阶矩组成线性矩系统，按覆盖端点分段用矩阵指数精确积分；指数核的衰减、背景与跳变噪声、跨通道激励均在其中。采集空档内不计归集，但过程不暂停：空档中潜在到达的随机激励仍传播到后续窗口的均值与协方差。
+- 回执 `{ id, stationId, status, segments, alternatives, replaces }`：`segments` 为有效时段，`alternatives` 给出临时支持的数种实际覆盖；`resolveReceipts` 应用 `replaces` 确认替换，`coverageHypotheses` 做笛卡尔展开并把所有站段取并集、按规范键去重。每个假设独立输出完整复核；`ambiguity` 给出 `directionDetermined`、各假设 `signs` 与 `meanBiasMin/Max`，即使候选覆盖总时长相同也能判断偏差方向是否已定。
+- 收到 `status:'confirmed'` 且 `replaces` 指向临时回执的确认后，再次调用即按最终有效时段与其中记录更新偏差。原始事件留在各站 `events` 中，复核不修改输入；把同一批回执与记录按不同站点分工分组，或改为集中传入 `receipts`/`events`，场景数值指纹一致。
+- 边界：至少一个窗口对；窗口 `[start,end)` 合法且不早于参照状态时间；通道编号合法；时间绝对值不超过 1e12；非次临界参照、异模型状态均拒绝。测试见 `test/`（`npm test`）。
+
 ## 源码职责
 
 - `src/parameter.js` 验证背景及核参数。
@@ -81,4 +94,10 @@
 - `src/calibration.js` 计算时间重标定的经验分布。
 - `src/mark.js` 输出逐事件来源解释。
 - `src/benchmark.js` 比较模型的留出窗口表现。
+- `src/intervals.js` 规范化、合并、裁剪半开区间并计算实际观测时长。
+- `src/arrivals.js` 按稳定 id 或 `(at, type)` 对跨站同一次到达去重并计数。
+- `src/receipts.js` 规范化回执、应用确认替换、枚举候选覆盖并取站点并集。
+- `src/matrix-exp.js` 提供小规模矩阵指数与仿射矩方程积分。
+- `src/count-moments.js` 分段传播计数均值、方差与跨窗协方差（含空档效应）。
+- `src/review.js` 编排分站稳态计数复核、歧义方向判定与确认更新。
 - `src/index.js` 暴露对外入口。
