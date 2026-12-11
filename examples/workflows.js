@@ -77,6 +77,75 @@ const runs = {
     assert.deepEqual(h.compensator(m, posterior, 0.5), [0, 0]);
     return area;
   },
+  mixed() {
+    // Mixed holdout log: channel 0 is per-event with a quota that pauses its
+    // next window after a hit; channel 1 is count-only with late closed totals.
+    const mixedModel = h.model([0.8, 0.5], [[0.1, 0.2], [0.5, 0.1]], [[2, 1], [1, 2]]);
+    const mixedStart = h.initial(mixedModel, 0);
+    const generated = h.simulateMixedLog(mixedModel, mixedStart, {
+      end: 5, windowLength: 1, seed: 20261211,
+      channels: [
+        { channel: 0, mode: 'event', quota: 2 },
+        { channel: 1, mode: 'count', quota: 2 },
+      ],
+      countReceipt: (wi, w) => w.end + 0.8,
+    });
+    const log = generated.log;
+    const central = h.jointLogScore(mixedModel, mixedStart, log, { plan: generated.plan });
+    const segmented = h.scoreMixedLogSegments(mixedModel, mixedStart, log, 4, { plan: generated.plan });
+    assert(segmented.equal, `segmented score mismatch ${segmented.maxAbsDiff}`);
+    assert(segmented.maxAbsDiff < 1e-12);
+
+    // Raw records stay at their window-owning node; only the JSON handoff
+    // crosses between segments, and the score matches centralized processing.
+    const inRange = (r, a, b) => r.start >= a && r.end <= b;
+    const windowOfEvent = at => generated.truth.windows.find(w => at >= w.start && at < w.end);
+    const nodeChunk = (a, b) => ({
+      windows: log.windows.filter(w => w.start >= a && w.end <= b),
+      events: log.events.filter(e => {
+        const w = windowOfEvent(e.at);
+        return w && w.start >= a && w.end <= b;
+      }),
+      quotaReports: log.quotaReports.filter(r => inRange(r, a, b)),
+      countReports: log.countReports.filter(r => inRange(r, a, b)),
+    });
+    let handoff = h.createMixedCursor(mixedModel, mixedStart, generated.plan);
+    const first = h.processMixedSegment(mixedModel, handoff, { log: nodeChunk(0, 3), end: 3 });
+    handoff = JSON.parse(JSON.stringify(first.handoff));
+    const second = h.processMixedSegment(mixedModel, handoff, { log: nodeChunk(3, 5), end: 5 });
+    assert(Math.abs(second.value - central.value) < 1e-10);
+
+    // Operator board: publish a forecast from information at t=2, then query
+    // again after the t=3.8 supplementary count arrives. The publication stays
+    // frozen at its as-published result.
+    const board = h.createForecastBoard(mixedModel, mixedStart, log, {
+      plan: generated.plan, forecast: { samples: 6000 },
+    });
+    const published = board.publish({ id: 'mixed-pub-1', asOf: 2, start: 2, end: 3 });
+    assert(published.result.probability === 0, 'w2 should be fully throttled/count-only');
+    const afterSupplement = board.query({ asOf: 3.9, start: 3.9, end: 4.9 });
+    const retrieved = board.getPublication('mixed-pub-1');
+    assert.equal(retrieved.result.probability, published.result.probability);
+    assert(Object.isFrozen(retrieved));
+    assert(Number.isFinite(afterSupplement.probability) &&
+      afterSupplement.probability >= 0 && afterSupplement.probability <= 1);
+
+    // Same as-of forecast through a cursor built by the segmented continuation.
+    const cursor = h.buildAsOfCursor(mixedModel, mixedStart, log, 3, { plan: generated.plan });
+    const atThree = h.forecastArrivalRecord(mixedModel, cursor, { asOf: 3, start: 3, end: 4 }, { samples: 6000 });
+    assert(Math.abs(atThree.probability - board.query({ asOf: 3, start: 3, end: 4 }).probability) < 1e-12);
+
+    return {
+      score: central.value,
+      segmentMaxAbsDiff: segmented.maxAbsDiff,
+      nodeSplitScore: second.value,
+      blocks: central.components.length,
+      publishedAt2: published.result.probability,
+      forecastAt3: atThree.probability,
+      forecastAfterSupplementAt3_9: afterSupplement.probability,
+      publications: board.listPublications().length,
+    };
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');

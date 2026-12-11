@@ -50,6 +50,10 @@
 
 `compensator` 的示例命令是 `node examples/workflows.js exposure`。输出逐通道的条件积分。负时段拒绝。
 
+### 混合采集日志联合评分与到达预测
+
+`mixed` 的示例命令是 `node examples/workflows.js mixed`。对逐条记录、窗尾限额回报与窗后补报的结案计数计算联合对数得分；演示规范切分与原始节点切分（JSON 状态交接）均与集中处理一致；看板发布的预测冻结可查，补报后的新查询反映新信息，并给出含预测期限流的到达记录概率。同套不变量由 `npm test`（`test/mixed-log.test.js`）校验。
+
 ## 源码职责
 
 - `src/parameter.js` 验证背景及核参数。
@@ -82,3 +86,11 @@
 - `src/mark.js` 输出逐事件来源解释。
 - `src/benchmark.js` 比较模型的留出窗口表现。
 - `src/index.js` 暴露对外入口。
+- `src/quadrature.js` 确定性 Gauss-Legendre 求积规则。
+- `src/collection-plan.js` 规范化采集时窗、通道模式、限额与限流状态机。
+- `src/window-factor.js` 计算时窗计数/限额观测的联合因子、后验均值续算状态与 MC 估计。
+- `src/mixed-score.js` 解析三类记录、构造规范步、游标折叠、联合对数评分、分段交接与 as-of 游标。
+- `src/record-forecast.js` 积分预测期限流，计算至少收到一条到达记录的概率。
+- `src/forecast-board.js` 信息时序看板、不可变预测发布与按 id 查阅。
+- `src/mixed-simulate.js` 生成与采集策略自洽的混合日志。
+- `src/mixed-log.js` 混合日志能力的稳定门面。
