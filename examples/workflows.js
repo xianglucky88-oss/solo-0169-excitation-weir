@@ -77,6 +77,35 @@ const runs = {
     assert.deepEqual(h.compensator(m, posterior, 0.5), [0, 0]);
     return area;
   },
+  extinction() {
+    // 超临界两通道连锁：由通道 0 的一次触发开始，无历史、无新背景到达。
+    const explosive = h.model([0, 0], [[1.4, 0.2], [0.3, 0.9]], [[1, 1], [1, 1]]);
+    const report = h.cascadeReport(explosive, 0);
+    assert(Number.isFinite(report.logExtinction) && report.logExtinction < 0);
+    assert(report.expectedArrivals.every(Number.isFinite));
+    assert(report.unconditionalExpectedArrivals.some(x => !Number.isFinite(x)));
+
+    // 前缀：超临界模型下观察到一个触发后，区分“确认静默”与“尚未回报完整”。
+    let state = h.initial(explosive, 0);
+    state = h.observe(explosive, state, { at: 0, type: 0 }).state;
+    const provisional = h.prefixReport(explosive, state, { complete: false, observedCounts: [1, 0] });
+    assert.equal(provisional.complete, false);
+    assert.equal(provisional.expectedTotalArrivals, undefined);
+    const settled = h.history(explosive, state, [], 4);
+    const confirmed = h.prefixReport(explosive, settled, { complete: true, observedCounts: [1, 0] });
+    assert(confirmed.logExtinction > provisional.logExtinction);
+    assert(confirmed.expectedFutureArrivals.every(Number.isFinite));
+
+    // 分站采集：记录留本地，仅汇总充分统计量，结果与集中分析一致。
+    const a = h.station({ id: 'A', model: explosive });
+    const b = h.station({ id: 'B', model: explosive });
+    a.record({ at: 0, type: 0 });
+    a.confirmQuiet(4); b.confirmQuiet(4);
+    const federated = h.federatedReport(explosive, [a.snapshot(), b.snapshot()]);
+    assert.equal(federated.complete, true);
+    assert(Math.abs(federated.logExtinction - confirmed.logExtinction) < 1e-12);
+    return { report, provisional, confirmed, federated };
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');

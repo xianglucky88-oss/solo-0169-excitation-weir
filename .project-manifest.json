@@ -129,6 +129,76 @@
       ]
     },
     {
+      "id": "components",
+      "responsibility": "求繁殖图的强连通分量",
+      "paths": [
+        "src/components.js"
+      ]
+    },
+    {
+      "id": "spectral-radius",
+      "responsibility": "按强连通块求非负矩阵谱半径",
+      "paths": [
+        "src/spectral-radius.js"
+      ]
+    },
+    {
+      "id": "extinction",
+      "responsibility": "对数空间求多类型消退概率不动点",
+      "paths": [
+        "src/extinction.js"
+      ]
+    },
+    {
+      "id": "block-expectation",
+      "responsibility": "逐块解总后裔期望并按列标记发散",
+      "paths": [
+        "src/block-expectation.js"
+      ]
+    },
+    {
+      "id": "conditioned",
+      "responsibility": "构造以消退为条件的繁殖矩阵与条件后裔",
+      "paths": [
+        "src/conditioned.js"
+      ]
+    },
+    {
+      "id": "unconditional",
+      "responsibility": "求无条件期望总后裔并标记发散列",
+      "paths": [
+        "src/unconditional.js"
+      ]
+    },
+    {
+      "id": "residual",
+      "responsibility": "计算截止时刻未决子代与全消退对数概率",
+      "paths": [
+        "src/residual.js"
+      ]
+    },
+    {
+      "id": "cascade",
+      "responsibility": "给出单条连锁消退概率与累计到达报告",
+      "paths": [
+        "src/cascade.js"
+      ]
+    },
+    {
+      "id": "prefix",
+      "responsibility": "前缀充分统计量更新消退概率与未来到达",
+      "paths": [
+        "src/prefix.js"
+      ]
+    },
+    {
+      "id": "federation",
+      "responsibility": "采集端留记录、汇总端合并充分统计量",
+      "paths": [
+        "src/federation.js"
+      ]
+    },
+    {
       "id": "attribution",
       "responsibility": "将事件强度分配给背景与历史来源",
       "paths": [
@@ -406,6 +476,32 @@
       "success": "输出逐通道的条件积分",
       "failure": "负时段拒绝",
       "verification": "运行示例核对输出逐通道的条件积分；负时段拒绝。"
+    },
+    {
+      "id": "extinction",
+      "name": "跨站连锁消退分析",
+      "entry": "node examples/workflows.js extinction",
+      "api": "cascadeReport",
+      "module_ids": [
+        "cascade",
+        "extinction",
+        "conditioned",
+        "unconditional",
+        "block-expectation",
+        "spectral-radius",
+        "components",
+        "residual",
+        "prefix",
+        "federation"
+      ],
+      "steps": [
+        "通过 cascadeReport 计算单条连锁的消退对数概率与条件累计到达",
+        "通过 prefixReport 区分前缀确认完整与未回报完整并更新概率",
+        "通过 station 与 federatedReport 验证分站与集中分析一致"
+      ],
+      "success": "给消退对数概率、条件到达期望并区分前缀完整性，分站与集中一致",
+      "failure": "异模型快照拒绝、快照截止不一致拒绝、非法计数拒绝",
+      "verification": "运行示例核对极小消退概率可读、发散通道标记且其余有限、暂估不含总量、分站逐值等于集中。"
     }
   ],
   "complexity": {
@@ -419,7 +515,11 @@
       "竞争风险分位反演",
       "时间重标定",
       "留出暖启动",
-      "繁殖矩阵稳定性界"
+      "繁殖矩阵稳定性界",
+      "多类型 Galton-Watson 消退不动点",
+      "消退条件化繁殖矩阵",
+      "强连通块逐列期望与发散标记",
+      "未决子代充分统计量与分站汇总"
     ]
   }
 }

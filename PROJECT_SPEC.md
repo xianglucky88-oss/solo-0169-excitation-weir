@@ -50,6 +50,10 @@
 
 `compensator` 的示例命令是 `node examples/workflows.js exposure`。输出逐通道的条件积分。负时段拒绝。
 
+### 跨站连锁消退分析
+
+`extinction` 的示例命令是 `node examples/workflows.js extinction`。每条连锁由指定通道的一次触发开始，此前无历史、此后无新背景到达；各站持有各自的激励项，同一条作用可来自多个站点，原始幅度与衰减率留在持有端。`cascadeReport` 给最终消退的对数概率（全程对数空间求解，极小概率仍可读），以及以连锁最终结束为条件、各通道累计到达期望（含最初触发）；同时给无条件期望，超临界可达通道标 `Infinity` 并用 `divergent` 标记，其余通道有限结果仍可用。`prefixReport` 区分前缀已确认完整（`complete:true`）与仍有站点未回报（`complete:false`）：前者给按实测历史更新的结束对数概率、截止后条件到达数与含观测的总量，后者只给暂估、不给总量。`station`/`mergeSnapshots`/`federatedReport` 让逐条记录留在采集端，仅汇总残量与计数等充分统计量，分站结果与集中使用相同证据的分析逐值一致。
+
 ## 源码职责
 
 - `src/parameter.js` 验证背景及核参数。
@@ -70,6 +74,16 @@
 - `src/likelihood.js` 计算窗口内对数似然和残差。
 - `src/kernel-mass.js` 构造平均繁殖矩阵。
 - `src/stability.js` 计算保守次临界证据。
+- `src/components.js` 用 Tarjan 算法求繁殖图的强连通分量（汇点在前）。
+- `src/spectral-radius.js` 按强连通块的 Perron 根求非负矩阵谱半径。
+- `src/extinction.js` 在对数空间求多类型 Galton-Watson 消退概率最小不动点。
+- `src/block-expectation.js` 逐强连通块解 `(I-A)X=I`，按列标记发散并保留有限结果。
+- `src/conditioned.js` 构造以消退为条件的繁殖矩阵并求条件总后裔。
+- `src/unconditional.js` 求无条件期望总后裔，临界/超临界列标发散。
+- `src/residual.js` 计算截止时刻未决子代均值及其全消退对数概率。
+- `src/cascade.js` 给出单条连锁的消退概率与条件/无条件累计到达报告。
+- `src/prefix.js` 基于前缀充分统计量给更新后的消退概率与截止后到达数。
+- `src/federation.js` 采集端留逐条记录、汇总端合并充分统计量并出报告。
 - `src/attribution.js` 将事件强度分配给背景与历史来源。
 - `src/random.js` 提供可复现随机源。
 - `src/total.js` 汇总各通道总质量。
